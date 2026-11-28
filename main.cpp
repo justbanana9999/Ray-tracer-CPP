@@ -3,21 +3,31 @@
 #include "scene.hpp"
 #include "shapes.hpp"
 #include "vec3.hpp"
+#include <utility>
+#include <vector>
 
 int main() {
 
-    auto plane = Triangle::generate_plane(Vec3(0,3,0),{5,5},Material(),"UP");
+    std::pmr::vector<std::pair<Triangle,Triangle>> planes = {
+        Triangle::generate_plane(Vec3(0,0,0),{4,4},Material(Vec3(0,1,0),1),"UP"),
+        Triangle::generate_plane(Vec3(0,0,10),{4,4},Material(Vec3(1,1,1),1),"DOWN"),
+        Triangle::generate_plane(Vec3(0,0,9.9),{2,2},Material(Vec3(0,0,0),1,Vec3(5,5,5)),"DOWN"),
+        Triangle::generate_plane(Vec3(-4,0,5),{5,4},Material(Vec3(1,0,0),1),"RIGHT"),
+        Triangle::generate_plane(Vec3(4,0,5),{5,4},Material(Vec3(0,0,1),1),"LEFT"),
+        Triangle::generate_plane(Vec3(0,4,5),{5,4},Material(Vec3(1,0,1),1),"BACK"),
+        Triangle::generate_plane(Vec3(0,-4,5),{5,4},Material(Vec3(1,1,1),1),"FRONT"),
+    };
     Scene scene = {
-        Sphere(Vec3(-2,3,1),1,Material(Vec3(1,0,0))),
-        Sphere(Vec3(0,3,1),1,Material(Vec3(0,1,0))),
-        Sphere(Vec3(2,3,1),1,Material(Vec3(0,0,1))),
-        Sphere(Vec3(0,20,5),10,Material(vec3_zero,1,vec3_one)),
+        Sphere(Vec3(-2,-2,1),1,Material(Vec3(1,1,1))),
+        Sphere(Vec3(0,0,2),2,Material(Vec3(1,1,1),0)),
+        Sphere(Vec3(2,-2,1),1,Material(Vec3(1,1,1))),
     };
 
-    for (const Triangle & triangle : plane) {
-        scene.add(triangle);
+    for (const std::pair<Triangle,Triangle> & plane : planes) {
+        scene.add(plane.first);
+        scene.add(plane.second);
     }
 
-    Camera cam = {Vec3{0,0,1},Vec3{0,1,1},{1000,1000},10,4,scene,100};
+    Camera cam = {Vec3{0,-10,5},Vec3{0,0,5},{100,125},21,4,scene,100};
     cam.render();
 }

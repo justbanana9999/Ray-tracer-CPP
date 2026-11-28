@@ -51,7 +51,7 @@ struct Triangle{
         normal = cross(e1,e2).normalized();
     }
 
-    static std::vector<Triangle> generate_plane(
+    static std::pair<Triangle,Triangle> generate_plane(
         Vec3 center,
         std::pair<double,double> size,
         Material material = Material(),
