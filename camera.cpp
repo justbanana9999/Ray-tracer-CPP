@@ -152,5 +152,5 @@ void Camera::render() {
     // file << canvas;
     // file.close();
 
-    save_img(canvas, "result.ppm");
+    save_img_P6(canvas, "result.ppm");
 }

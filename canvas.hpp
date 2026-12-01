@@ -19,4 +19,5 @@ struct Canvas {
 
 std::ostream & operator << (std::ostream &, const Canvas &);
 
-void save_img(const Canvas & canvas,const std::string & path);
+void save_img_P3(const Canvas & canvas,const std::string & path);
+void save_img_P6(const Canvas & canvas,const std::string & path);

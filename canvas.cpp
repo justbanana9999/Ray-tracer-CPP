@@ -29,7 +29,7 @@ std::ostream & operator << (std::ostream & out, const Canvas & c) {
     return out;
 }
 
-void save_img(const Canvas & canvas,const std::string & path) {
+void save_img_P3(const Canvas & canvas,const std::string & path) {
     std::ofstream out(path.c_str());
 
     out << "P3\n" << canvas.res_x << " " << canvas.res_y << "\n255\n";
@@ -43,6 +43,27 @@ void save_img(const Canvas & canvas,const std::string & path) {
             int b = (int)(255.99*std::clamp(pixel.z,0.0,1.0));
 
             out << r << " " << g << " " << b << "\n";
+        }
+    }
+
+    out.close();
+}
+void save_img_P6(const Canvas & canvas,const std::string & path) {
+    std::ofstream out(path.c_str(),std::ios::binary);
+
+    out << "P6\n" << canvas.res_x << " " << canvas.res_y << "\n255\n";
+
+    for (int y=0;y<canvas.res_y;y++) {
+        for (int x=0;x<canvas.res_x;x++) {
+            const Vec3 & pixel = canvas.get_pixel(x,y);
+
+            int r = (int)(255.99*std::clamp(pixel.x,0.0,1.0));
+            int g = (int)(255.99*std::clamp(pixel.y,0.0,1.0));
+            int b = (int)(255.99*std::clamp(pixel.z,0.0,1.0));
+
+            out.put(static_cast<char>(r));
+            out.put(static_cast<char>(g));
+            out.put(static_cast<char>(b));
         }
     }
 
