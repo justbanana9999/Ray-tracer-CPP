@@ -148,9 +148,9 @@ void Camera::render() {
         }
     }
 
-    std::ofstream file("result.txt");
-    file << canvas;
-    file.close();
+    // std::ofstream file("result.txt");
+    // file << canvas;
+    // file.close();
 
     save_img(canvas, "result.ppm");
 }
