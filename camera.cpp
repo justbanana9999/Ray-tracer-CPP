@@ -42,26 +42,31 @@ Vec3 Camera::get_pixel_local_pos(const int & x, const int & y) {
 
 Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rng) {
 
-    std::pmr::vector<Vec3> color_list = {};
-
+    Vec3 colors = vec3_zero;
+    
     Vec3 start_pixel_pos = get_pixel_local_pos(x,y);
 
     // std::cout << start_pixel_pos << "\n";
     // std::cout << focal_length/36 << "\n";
     // std::cout << start_pixel_pos*focal_length/36 << "\n";
 
-    Vec3 ray_target = pos + start_pixel_pos*(focal_length/36);
+    // Vec3 ray_target = pos + start_pixel_pos*(focal_length/36);
+    Vec3 ray_target = pos + start_pixel_pos;
 
     std::uniform_real_distribution<double> jitter(-0.5,0.5);
 
+    // int sample = -1;
+
+    // while (sample < max_samples) {
+    //     sample += 1;
     for (int sample=0;sample<max_samples;sample++) {
         
         Vec3 ray_origin = pos;
 
         Vec3 ray_dir = ray_origin.point_at(
             ray_target+offset_local({right,up,vec3_zero},{
-                pixel_size*jitter(rng)*focal_length/36,
-                pixel_size*jitter(rng)*focal_length/36,
+                pixel_size*jitter(rng),
+                pixel_size*jitter(rng),
                 0}));
 
         Ray pixel_ray = {ray_origin,ray_dir};
@@ -111,10 +116,10 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
             }
         }
 
-        color_list.push_back(pixel_ray.incoming);
+        colors += pixel_ray.incoming;
     }
 
-    Vec3 color = vector_average(color_list);
+    Vec3 color = colors/static_cast<double>(max_samples);
 
     return color;
 }
@@ -147,7 +152,7 @@ void Camera::render(std::string outputFilePath) {
 //     }
 
     const int total = res.first * res.second;
-    const int bar_width = 80;
+    const int bar_width = 100;
 
     unsigned int seed;
 
@@ -164,7 +169,11 @@ void Camera::render(std::string outputFilePath) {
         const double percentage = 100.*completed/total;
 
         std::cout << '\r' << '[';
-        for (int i=0;i<bar_width;++i) std::cout << (i<filled?'#':' ');
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?'@':' ');
+        if (std::fmod(percentage,1) > 0.6) {std::cout << '#';}
+        if (std::fmod(percentage,1) > 0.3) {std::cout << '%';}
+        else {std::cout << '+';}
+
         std::cout << "] " << std::round(percentage*100)/100 << " %" << "    " << std::flush;
 
     }
