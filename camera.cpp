@@ -13,6 +13,7 @@
 #include <type_traits>
 #include <variant>
 #include <vector>
+#include <iostream>
 
 void Camera::update_aspect_ratio() {
     aspect_ratio = (double)res.first/res.second;
@@ -51,12 +52,17 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
 
     Vec3 ray_target = pos + start_pixel_pos*(focal_length/36);
 
+    std::uniform_real_distribution<double> jitter(-0.5,0.5);
+
     for (int sample=0;sample<max_samples;sample++) {
+        
         Vec3 ray_origin = pos;
 
         Vec3 ray_dir = ray_origin.point_at(ray_target);
 
-        Ray pixel_ray = {ray_origin,ray_dir,};
+        ray_origin += offset_local({right,up,vec3_zero},{50*pixel_size*jitter(rng),50*pixel_size*jitter(rng),0});
+
+        Ray pixel_ray = {ray_origin,ray_dir};
 
         for (int bounce=0;bounce<max_bounces+3;bounce++) {
             if (bounce == max_bounces+2) {
@@ -84,7 +90,8 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
 
             if (min_dist == 1e6) {
                 if (bounce == 0) {
-                    return -pixel_ray.dir;
+                    // pixel_ray.incoming += -pixel_ray.dir*pixel_ray.color;
+                    // return -pixel_ray.dir;
                 }
                 // pixel_ray.incoming += pixel_ray.dir*pixel_ray.color;
                 break;
@@ -137,6 +144,9 @@ void Camera::render() {
 //         canvas.put_pixel(color,x,y);
 //     }
 
+    const int total = res.first * res.second;
+    const int bar_width = 80;
+
     unsigned int seed;
 
     for (int y=0;y<res.second;y++) {
@@ -146,7 +156,18 @@ void Camera::render() {
             Vec3 color = shoot_ray_from_pixel(x,y,rng);
             canvas.put_pixel(color,x,y);
         }
+
+        const int completed = (y+1)*res.first;
+        const int filled = bar_width*completed/total;
+        const double percentage = 100.*completed/total;
+
+        std::cout << '\r' << '[';
+        for (int i=0;i<bar_width;++i) std::cout << (i<filled?'#':' ');
+        std::cout << "] " << std::round(percentage*100)/100 << " %" << "    " << std::flush;
+
     }
+
+    std::cout << '\n';
 
     // std::ofstream file("result.txt");
     // file << canvas;
