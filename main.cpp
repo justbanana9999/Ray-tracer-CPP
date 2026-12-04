@@ -28,6 +28,6 @@ int main() {
         scene.add(plane.second);
     }
 
-    Camera cam = {Vec3{0,-10,5},Vec3{0,0,5},{100,125},21,4,scene,1000};
+    Camera cam = {Vec3{0,-10,5},Vec3{0,0,5},{1000,1250},21,4,scene,1000};
     cam.render();
 }

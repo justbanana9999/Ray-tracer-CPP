@@ -58,9 +58,9 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
         
         Vec3 ray_origin = pos;
 
-        Vec3 ray_dir = ray_origin.point_at(ray_target);
+        ray_target += offset_local({right,up,vec3_zero},{pixel_size*jitter(rng),pixel_size*jitter(rng),0});
 
-        ray_origin += offset_local({right,up,vec3_zero},{50*pixel_size*jitter(rng),50*pixel_size*jitter(rng),0});
+        Vec3 ray_dir = ray_origin.point_at(ray_target);
 
         Ray pixel_ray = {ray_origin,ray_dir};
 
