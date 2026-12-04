@@ -58,9 +58,11 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
         
         Vec3 ray_origin = pos;
 
-        ray_target += offset_local({right,up,vec3_zero},{pixel_size*jitter(rng),pixel_size*jitter(rng),0});
-
-        Vec3 ray_dir = ray_origin.point_at(ray_target);
+        Vec3 ray_dir = ray_origin.point_at(
+            ray_target+offset_local({right,up,vec3_zero},{
+                pixel_size*jitter(rng)*focal_length/36,
+                pixel_size*jitter(rng)*focal_length/36,
+                0}));
 
         Ray pixel_ray = {ray_origin,ray_dir};
 
@@ -117,7 +119,7 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
     return color;
 }
 
-void Camera::render() {
+void Camera::render(std::string outputFilePath) {
     update_axes();
     update_size();
     initialize_values();
@@ -173,5 +175,5 @@ void Camera::render() {
     // file << canvas;
     // file.close();
 
-    save_img_P6(canvas, "result.ppm");
+    save_img_P6(canvas,outputFilePath);
 }
