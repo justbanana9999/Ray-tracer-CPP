@@ -169,10 +169,12 @@ void Camera::render(std::string outputFilePath) {
         const double percentage = 100.*completed/total;
 
         std::cout << '\r' << '[';
-        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?'@':' ');
-        if (std::fmod(percentage,1) > 0.6) {std::cout << '#';}
-        if (std::fmod(percentage,1) > 0.3) {std::cout << '%';}
-        else {std::cout << '+';}
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?"#":"");
+        if (std::fmod(percentage,1) > 0.75) {std::cout << '%';}
+        else if (std::fmod(percentage,1) > 0.5) {std::cout << '*';}
+        else if (std::fmod(percentage,1) > 0.25) {std::cout << '+';}
+        else {std::cout << " ";}
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?"":" ");
 
         std::cout << "] " << std::round(percentage*100)/100 << " %" << "    " << std::flush;
 
