@@ -7,9 +7,7 @@
 #include "vec3.hpp"
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <fstream>
-#include <iostream>
 #include <random>
 #include <tuple>
 #include <type_traits>
@@ -44,8 +42,8 @@ Vec3 Camera::get_pixel_local_pos(const int & x, const int & y) {
 
 Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rng) {
 
-    std::pmr::vector<Vec3> color_list = {};
-
+    Vec3 colors = vec3_zero;
+    
     Vec3 start_pixel_pos = get_pixel_local_pos(x,y);
 
     // std::cout << start_pixel_pos << "\n";
@@ -91,8 +89,8 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
                     }
                 },shape);
 
-                if (hit && (hit_pos-pixel_ray.origin).length_squared() < min_dist) {
-                    min_dist = (hit_pos-pixel_ray.origin).length_squared();
+                if (hit && (hit_pos-pixel_ray.origin).length() < min_dist) {
+                    min_dist = (hit_pos-pixel_ray.origin).length();
                     closest = {hit_pos,hit_normal,material};
                 }
             }
@@ -118,10 +116,10 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
             }
         }
 
-        color_list.push_back(pixel_ray.incoming);
+        colors += pixel_ray.incoming;
     }
 
-    Vec3 color = vector_average(color_list);
+    Vec3 color = colors/static_cast<double>(max_samples);
 
     return color;
 }
@@ -153,6 +151,9 @@ void Camera::render(std::string outputFilePath) {
 //         canvas.put_pixel(color,x,y);
 //     }
 
+    const int total = res.first * res.second;
+    const int bar_width = 100;
+
     unsigned int seed;
 
     for (int y=0;y<res.second;y++) {
@@ -162,11 +163,26 @@ void Camera::render(std::string outputFilePath) {
             Vec3 color = shoot_ray_from_pixel(x,y,rng);
             canvas.put_pixel(color,x,y);
         }
+
+        const int completed = (y+1)*res.first;
+        const int filled = bar_width*completed/total;
+        const double percentage = 100.*completed/total;
+
+        std::cout << '\r' << '[';
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?'@':' ');
+        if (std::fmod(percentage,1) > 0.6) {std::cout << '#';}
+        if (std::fmod(percentage,1) > 0.3) {std::cout << '%';}
+        else {std::cout << '+';}
+
+        std::cout << "] " << std::round(percentage*100)/100 << " %" << "    " << std::flush;
+
     }
 
-    std::ofstream file("result.txt");
-    file << canvas;
-    file.close();
+    std::cout << '\n';
+
+    // std::ofstream file("result.txt");
+    // file << canvas;
+    // file.close();
 
     save_img_P6(canvas,outputFilePath);
 }
