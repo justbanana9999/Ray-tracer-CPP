@@ -43,7 +43,7 @@ Vec3 Camera::get_pixel_local_pos(const int & x, const int & y) {
 Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rng) {
 
     Vec3 colors = vec3_zero;
-    
+
     Vec3 start_pixel_pos = get_pixel_local_pos(x,y);
 
     // std::cout << start_pixel_pos << "\n";
@@ -60,7 +60,7 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
     // while (sample < max_samples) {
     //     sample += 1;
     for (int sample=0;sample<max_samples;sample++) {
-        
+
         Vec3 ray_origin = pos;
 
         Vec3 ray_dir = ray_origin.point_at(
@@ -169,10 +169,11 @@ void Camera::render(std::string outputFilePath) {
         const double percentage = 100.*completed/total;
 
         std::cout << '\r' << '[';
-        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?'@':' ');
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?"@":"");
         if (std::fmod(percentage,1) > 0.6) {std::cout << '#';}
         if (std::fmod(percentage,1) > 0.3) {std::cout << '%';}
         else {std::cout << '+';}
+        for (int i=0;i<bar_width-1;++i) std::cout << (i<filled?"":" ");
 
         std::cout << "] " << std::round(percentage*100)/100 << " %" << "    " << std::flush;
 
