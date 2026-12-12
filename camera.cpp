@@ -7,7 +7,9 @@
 #include "vec3.hpp"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <fstream>
+#include <iostream>
 #include <random>
 #include <tuple>
 #include <type_traits>
@@ -41,7 +43,7 @@ Vec3 Camera::get_pixel_local_pos(const int & x, const int & y) {
 
 Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rng) {
 
-    std::pmr::vector<Vec3> color_list = {};
+    Vec3 colors_sum = vec3_zero;
 
     Vec3 start_pixel_pos = get_pixel_local_pos(x,y);
 
@@ -76,8 +78,8 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
                     }
                 },shape);
 
-                if (hit && (hit_pos-pixel_ray.origin).length() < min_dist) {
-                    min_dist = (hit_pos-pixel_ray.origin).length();
+                if (hit && (hit_pos-pixel_ray.origin).length_squared() < min_dist) {
+                    min_dist = (hit_pos-pixel_ray.origin).length_squared();
                     closest = {hit_pos,hit_normal,material};
                 }
             }
@@ -102,10 +104,10 @@ Vec3 Camera::shoot_ray_from_pixel(const int & x, const int & y,std::mt19937 & rn
             }
         }
 
-        color_list.push_back(pixel_ray.incoming);
+        colors_sum += pixel_ray.incoming;
     }
 
-    Vec3 color = vector_average(color_list);
+    Vec3 color = colors_sum/max_samples;
 
     return color;
 }
@@ -137,6 +139,8 @@ void Camera::render() {
 //         canvas.put_pixel(color,x,y);
 //     }
 
+    const auto render_start = std::chrono::steady_clock::now();
+
     unsigned int seed;
 
     for (int y=0;y<res.second;y++) {
@@ -148,9 +152,13 @@ void Camera::render() {
         }
     }
 
-    std::ofstream file("result.txt");
-    file << canvas;
-    file.close();
+    const auto render_end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> render_duration = render_end-render_start;
+    std::cout << "Render time: " << render_duration.count() << " seconds\n";
+
+    // std::ofstream file("result.txt");
+    // file << canvas;
+    // file.close();
 
     save_img(canvas, "result.ppm");
 }

@@ -8,8 +8,8 @@
 #include <tuple>
 
 inline std::tuple<bool,Vec3,Vec3> ray_sphere_intersection(
-    Ray ray,
-    Sphere sphere
+    const Ray & ray,
+    const Sphere & sphere
 )
 {
     std::tuple<bool,Vec3,Vec3> empty_return = {false,vec3_zero,vec3_zero};
@@ -47,8 +47,8 @@ inline std::tuple<bool,Vec3,Vec3> ray_sphere_intersection(
 }
 
 inline std::tuple<bool,Vec3,Vec3> ray_triangle_intersection(
-    Ray ray,
-    Triangle triangle
+    const Ray & ray,
+    const Triangle & triangle
 )
 {
     double epsilon = std::numeric_limits<double>::epsilon();
